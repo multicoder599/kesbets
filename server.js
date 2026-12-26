@@ -28,9 +28,23 @@ process.on('SIGINT',  () => { console.log('SIGINT — closing');  process.exit(0
 
 app.set('trust proxy', 1);
 
-// 🚨 1. CORS MUST BE FIRST 🚨
+// 🚨 1. CORS MUST BE FIRST (single middleware; removes duplicate below) 🚨
+const allowedOrigins = new Set([
+    'https://kesbets.com',
+    'http://kesbets.com',
+    'https://www.kesbets.com',
+    'https://admin.kesbets.com',
+    'https://kesbetsadmin.vercel.app',
+    'https://kesbetsadmin.web.app',
+    'http://localhost:5173',
+    'http://localhost:3000'
+]);
+
 app.use(cors({
-    origin: ['https://kesbets.com', 'https://www.kesbets.com', 'https://admin.kesbets.com', 'https://kesbetsadmin.vercel.app', 'https://kesbetsadmin.web.app'],
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+        callback(null, false);
+    },
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     credentials: true,
     allowedHeaders: ['Content-Type', 'Authorization']
@@ -49,13 +63,6 @@ app.use((req, res, next) => {
 });
 
 app.use(mongoSanitize());
-
-app.use(cors({
-    origin: ['https://kesbets.com', 'http://kesbets.com', 'https://www.kesbets.com', 'https://admin.kesbets.com', 'https://kesbetsadmin.web.app', 'https://kesbetsadmin.vercel.app', 'http://localhost:5173', 'http://localhost:3000'],
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    credentials: true,
-    allowedHeaders: ['Content-Type', 'Authorization']
-}));
 
 const apiLimiter = rateLimit({
     windowMs: 15 * 60 * 1000, max: 200,
