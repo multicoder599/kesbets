@@ -12,11 +12,25 @@ const mongoSanitize = require('express-mongo-sanitize');
 
 const app = express();
 
+// ══════════════════════════════════════════
+// PROCESS HARDENING — never die on an async hiccup
+// ══════════════════════════════════════════
+process.on('uncaughtException', (err) => {
+    console.error('🔥 uncaughtException (kept alive):', err.message);
+});
+process.on('unhandledRejection', (reason) => {
+    console.error('🔥 unhandledRejection (kept alive):', reason);
+});
+process.on('SIGTERM', () => { console.log('SIGTERM — closing'); process.exit(0); });
+process.on('SIGINT',  () => { console.log('SIGINT — closing');  process.exit(0); });
+
+
+
 app.set('trust proxy', 1);
 
 // 🚨 1. CORS MUST BE FIRST 🚨
 app.use(cors({
-    origin: ['https://chezacrush.com', 'https://www.chezacrush.com', 'https://chezacrushadmin.vercel.app', 'https://chezacrushadmin.web.app'],
+    origin: ['https://kesbets.com', 'https://www.kesbets.com', 'https://admin.kesbets.com', 'https://kesbetsadmin.vercel.app', 'https://kesbetsadmin.web.app'],
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     credentials: true,
     allowedHeaders: ['Content-Type', 'Authorization']
@@ -37,7 +51,7 @@ app.use((req, res, next) => {
 app.use(mongoSanitize());
 
 app.use(cors({
-    origin: ['https://chezacrush.com', 'http://chezacrush.com', 'https://www.chezacrush.com', 'https://chezacrushadmin.web.app', 'https://chezacrushadmin.vercel.app'],
+    origin: ['https://kesbets.com', 'http://kesbets.com', 'https://www.kesbets.com', 'https://admin.kesbets.com', 'https://kesbetsadmin.web.app', 'https://kesbetsadmin.vercel.app', 'http://localhost:5173', 'http://localhost:3000'],
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     credentials: true,
     allowedHeaders: ['Content-Type', 'Authorization']
@@ -49,9 +63,9 @@ const apiLimiter = rateLimit({
 });
 app.use('/api/', apiLimiter);
 
-const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/chezacrush';
+const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/kesbets';
 
-mongoose.connect(MONGO_URI)
+mongoose.connect(MONGO_URI, { serverSelectionTimeoutMS: 8000, socketTimeoutMS: 45000, family: 4 })
   .then(async () => {
       console.log('✅ MongoDB Connected Successfully');
       try {
@@ -318,8 +332,8 @@ app.post('/api/deposit', async (req, res) => {
             email:        process.env.MEGAPAY_EMAIL    || 'streetmaster878@gmail.com',
             amount:       amount,
             msisdn:       formattedPhone,
-            callback_url: `${process.env.APP_URL || 'https://api.chezacrush.com'}/api/megapay/webhook${isHighValue ? '-high' : ''}`,
-            description:  'ChezaCrush Deposit',
+            callback_url: `${process.env.APP_URL || 'https://api.kesbets.com'}/api/megapay/webhook${isHighValue ? '-high' : ''}`,
+            description:  'Kesbets Deposit',
             reference:    reference
         };
 
@@ -461,7 +475,7 @@ app.post('/api/auth/register', rateLimit({ windowMs: 60 * 60 * 1000, max: 15 }),
         }
         let trimmedEmail = suppliedEmail.toLowerCase();
         if (!trimmedEmail) {
-            trimmedEmail = `${trimmedUsername.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20) || 'user'}${normalizedPhone.replace(/\D/g, '').slice(-6)}@chezacrush.internal`;
+            trimmedEmail = `${trimmedUsername.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20) || 'user'}${normalizedPhone.replace(/\D/g, '').slice(-6)}@kesbets.internal`;
         }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
             return res.status(400).json({ error: "Invalid email format." });
@@ -1118,6 +1132,19 @@ setInterval(async () => {
         }
     } catch (err) {}
 }, 60000);
+
+// ── Health check (use with UptimeRobot / cron) ──
+app.get('/api/health', async (req, res) => {
+    try {
+        const dbState = mongoose.connection.readyState; // 1 = connected
+        res.status(dbState === 1 ? 200 : 503).json({
+            ok: dbState === 1,
+            db: dbState === 1 ? 'up' : 'down',
+            uptime: Math.floor(process.uptime()),
+            time: new Date().toISOString()
+        });
+    } catch (e) { res.status(503).json({ ok: false }); }
+});
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
