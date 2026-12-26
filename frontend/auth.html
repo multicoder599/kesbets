@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Kesbets - Login & Registration</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* ═══════════════════════════════════════
+   KESBETS — APEX AUTH
+═══════════════════════════════════════ */
+:root {
+  --bg-base:       #120f05;
+  --card-bg:       rgba(33, 28, 16, 0.9);
+  --input-bg:      rgba(9, 8, 3, 0.6);
+  --border:        rgba(255, 255, 255, 0.09);
+  --border-focus:  #f3d146;
+
+  --text-main:     #ffffff;
+  --text-muted:    #bccad2;
+  --text-dim:      #7c8897;
+
+  --accent-blue:   #f3d146;
+  --accent-green:  #ffdf6e;
+  --accent-red:    #f43f4f;
+  --accent-gold:   #f3d146;
+
+  --radius-sm:     10px;
+  --radius-md:     18px;
+  --t:             0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; max-width: 100vw; overflow-x: hidden; }
+
+body { 
+  font-family: 'Inter', sans-serif; 
+  background: var(--bg-base); 
+  color: var(--text-main); 
+  min-height: 100vh; 
+  display: flex; 
+  flex-direction: column; 
+  align-items: center; 
+  justify-content: center; 
+  position: relative;
+}
+
+/* Ambient Glows */
+body::before {
+  content: ''; position: fixed; top: -12%; left: -12%; width: 55vw; height: 55vw;
+  background: radial-gradient(circle, rgba(243, 209, 70, 0.14) 0%, transparent 60%);
+  pointer-events: none; z-index: 0; filter: blur(50px);
+}
+body::after {
+  content: ''; position: fixed; bottom: -12%; right: -12%; width: 55vw; height: 55vw;
+  background: radial-gradient(circle, rgba(243, 209, 70, 0.09) 0%, transparent 60%);
+  pointer-events: none; z-index: 0; filter: blur(50px);
+}
+
+button, input { font-family: 'Inter', sans-serif; outline: none; border: none; }
+a { color: var(--accent-green); text-decoration: none; font-weight: 600; transition: var(--t);}
+a:hover { color: var(--text-main); }
+
+/* ── LAYOUT WRAPPER ── */
+.auth-wrapper {
+  display: flex;
+  width: 100%;
+  max-width: 1200px;
+  min-height: 100vh;
+  z-index: 1;
+  padding: 40px 20px;
+  gap: 60px;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.auth-left { flex: 1; display: flex; flex-direction: column; align-items: center; max-width: 460px; width: 100%; margin: 0 auto; }
+.auth-right { flex: 1.2; display: flex; flex-direction: column; justify-content: center; animation: fadeInRight 0.8s ease; min-width: 0; }
+
+/* ── LOGO ── */
+.logo-container {
+  display: flex; align-items: center; gap: 13px; margin-bottom: 26px; cursor: pointer; z-index: 1; text-decoration: none;
+  animation: fadeInDown 0.6s ease; align-self: flex-start; width: 100%;
+}
+.logo-icon { width: 46px; height: 46px; background: linear-gradient(135deg, #f3d146, #d9a800); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #201a0b; box-shadow: 0 8px 24px rgba(243,209,70,0.4);}
+.logo-text { font-family: 'Inter', sans-serif; font-size: 32px; font-weight: 800; letter-spacing: -1px; color: var(--text-main);}
+.logo-text span { color: var(--accent-green); }
+
+/* ── GLASS CARD & TABS ── */
+.auth-card {
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: 22px; 
+  padding: 34px 30px; width: 100%; box-shadow: 0 30px 60px rgba(0,0,0,0.55); 
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  position: relative; animation: fadeInUp 0.6s ease; box-sizing: border-box;
+}
+.auth-card::before { content:''; position:absolute; top:0; left:24px; right:24px; height:3px; border-radius:0 0 4px 4px; background: linear-gradient(90deg, var(--accent-blue), var(--accent-gold)); }
+
+.tabs { display: flex; margin-bottom: 26px; background: rgba(0,0,0,0.35); border-radius: 12px; padding: 5px; border: 1px solid rgba(255,255,255,0.06);}
+.tab { flex: 1; padding: 12px; text-align: center; font-size: 15px; font-weight: 700; color: var(--text-muted); cursor: pointer; border-radius: 9px; transition: var(--t);}
+.tab.active { background: linear-gradient(135deg, #f3d146, #d9a800); color: #201a0b; box-shadow: 0 4px 14px rgba(243,209,70,0.35); }
+.form-panel { display: none; animation: fadeIn 0.4s ease; } 
+.form-panel.active { display: block; }
+
+/* ── FORM ELEMENTS ── */
+.fg { margin-bottom: 18px; width: 100%;}
+.lbl { display: block; font-size: 11.5px; font-weight: 800; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;}
+
+.inp-w { 
+  position: relative; display: flex; align-items: center; background: var(--input-bg); 
+  border: 1px solid var(--border); border-radius: 12px; transition: var(--t); overflow: hidden; width: 100%;
+}
+.inp-w:focus-within { border-color: var(--border-focus); box-shadow: 0 0 0 3px rgba(243, 209, 70, 0.14); background: rgba(0,0,0,0.7);}
+.inp-icon { padding-left: 15px; color: var(--text-dim); font-size: 15px; width: 36px; display: flex; justify-content: center; flex-shrink: 0;}
+
+.inp { flex: 1; background: transparent; padding: 14px 15px 14px 10px; color: var(--text-main); font-size: 15px; font-weight: 600; width: 100%; min-width: 0;}
+.inp::placeholder { color: var(--text-dim); font-weight: 500;}
+
+.eye { padding: 0 15px; color: var(--text-dim); cursor: pointer; font-size: 15px; transition: var(--t); flex-shrink: 0;}
+.eye:hover { color: var(--text-main); }
+
+.hint { font-size: 12px; color: var(--text-muted); margin-top: 6px; font-weight: 600; min-height: 14px; display: flex; align-items: center; gap: 5px; word-break: break-word;}
+
+.strength-meter { display: flex; gap: 4px; margin-top: 8px; width: 100%;}
+.strength-bar { height: 4px; flex: 1; background: rgba(255,255,255,0.1); border-radius: 2px; transition: background 0.3s; }
+.strength-text { font-size: 11px; color: var(--text-muted); text-align: right; margin-top: 4px; font-weight: 600; transition: color 0.3s; }
+
+.err { font-size: 12px; color: var(--accent-red); margin-top: 6px; display: none; font-weight: 600; word-break: break-word;}
+.err.on { display: block; }
+
+.global-err-banner {
+  background: rgba(255, 77, 94, 0.1);
+  border: 1px solid rgba(255, 77, 94, 0.4);
+  color: #ff9aa6;
+  padding: 12px 15px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  display: none;
+  align-items: flex-start;
+  gap: 10px;
+  animation: fadeInDown 0.3s ease;
+  width: 100%;
+  box-sizing: border-box;
+}
+.global-err-banner i { font-size: 16px; color: var(--accent-red); margin-top: 2px; flex-shrink: 0;}
+
+/* ── COUNTRY PICKER ── */
+.country-trigger { display: flex; align-items: center; gap: 6px; padding: 14px 10px 14px 15px; cursor: pointer; border-right: 1px solid var(--border); transition: var(--t); flex-shrink: 0;}
+.country-trigger:hover { background: rgba(255,255,255,0.05); }
+.c-flag { font-size: 18px; }
+.c-code { font-size: 15px; font-weight: 700; color: var(--text-main); }
+.c-drop { font-size: 10px; color: var(--text-dim); }
+
+.c-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 1000; display: none; align-items: center; justify-content: center; opacity: 0; transition: 0.3s; }
+.c-modal-overlay.active { display: flex; opacity: 1; }
+.c-modal { background: #141c25; border: 1px solid var(--border); border-radius: 18px; width: 90%; max-width: 380px; max-height: 80vh; display: flex; flex-direction: column; overflow: hidden; transform: scale(0.9); transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 25px 50px rgba(0,0,0,0.5); }
+.c-modal-overlay.active .c-modal { transform: scale(1); }
+.c-header { padding: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); color: #fff; }
+.c-header h3 { font-size: 18px; font-weight: 700; margin: 0; }
+.c-close { font-size: 20px; color: var(--text-muted); cursor: pointer; transition: 0.2s;}
+.c-close:hover { color: #fff; }
+.c-search { padding: 15px; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.2); }
+.c-search-w { display: flex; align-items: center; background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 15px; }
+.c-search-w i { color: var(--text-dim); margin-right: 10px; }
+.c-search-w input { flex: 1; background: transparent; color: #fff; font-size: 14px; font-weight: 500; min-width:0; }
+.c-list { flex: 1; overflow-y: auto; padding: 10px 0; background: var(--card-bg); }
+.c-item { display: flex; align-items: center; padding: 12px 20px; cursor: pointer; transition: 0.2s; border-bottom: 1px solid rgba(255,255,255,0.02);}
+.c-item:hover { background: rgba(243,209,70,0.08); }
+.c-item-flag { font-size: 20px; margin-right: 15px; }
+.c-item-code { font-size: 14px; font-weight: 600; color: var(--text-muted); width: 50px; }
+.c-item-name { font-size: 14px; color: #fff; font-weight: 500; }
+
+/* ── BUTTONS ── */
+.sub-btn { 
+  width: 100%; margin-top: 10px; padding: 16px; border-radius: 14px; 
+  font-family: 'Inter', sans-serif; font-size: 19px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;
+  transition: var(--t); display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer;
+  box-sizing: border-box; position: relative; overflow: hidden;
+}
+.btn-gold { background: linear-gradient(135deg, var(--accent-gold), #e8930c); color: #231400; box-shadow: 0 4px 18px rgba(255,176,32,0.25);}
+.btn-gold:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(255,176,32,0.4); }
+.btn-blue { background: linear-gradient(135deg, #f3d146, #d9a800); color: #201a0b; box-shadow: 0 4px 18px rgba(243,209,70,0.3);}
+.btn-blue:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(243,209,70,0.45); }
+.sub-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+.sub-btn::after { content:''; position:absolute; top:0; left:-80%; width:50%; height:100%; background:linear-gradient(100deg, transparent, rgba(255,255,255,0.3), transparent); transform:skewX(-20deg); transition:0.5s; }
+.sub-btn:hover::after { left:130%; }
+
+/* ── EXTRAS ── */
+.terms { display: flex; align-items: flex-start; gap: 10px; margin-top: 10px; font-size: 12px; color: var(--text-muted); line-height: 1.5; font-weight: 500; width: 100%;}
+.terms input { margin-top: 3px; accent-color: var(--accent-blue); width: 16px; height: 16px; cursor: pointer; flex-shrink:0;}
+.forgot { text-align: right; margin-top: 10px; font-size: 13px; width: 100%;}
+
+/* ── PREVIEW UI ── */
+.preview-content { padding-left: 20px; width: 100%; max-width: 100%; box-sizing: border-box;}
+.preview-content h1 { font-family: 'Inter', sans-serif; font-size: 54px; font-weight: 800; line-height: 1.08; margin-bottom: 15px; color: #fff; word-break: break-word; letter-spacing: -2px;}
+.preview-content h1 span { background: linear-gradient(135deg, #f3d146, #ffdf6e); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.preview-content p { font-size: 16px; color: var(--text-muted); line-height: 1.6; margin-bottom: 30px; max-width: 500px; }
+
+.welcome-bonus {
+  background: linear-gradient(135deg, rgba(255,176,32,0.14), rgba(255,176,32,0.04));
+  border: 1px solid rgba(255,176,32,0.35);
+  border-radius: 16px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 30px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+  animation: pulse-border 2s infinite;
+  width: 100%;
+  box-sizing: border-box;
+}
+.wb-icon {
+  background: linear-gradient(135deg, #ffca4d, #f59e0b);
+  color: #231400;
+  width: 46px; height: 46px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+  box-shadow: 0 0 18px rgba(255,176,32,0.5);
+}
+.wb-text h4 { color: var(--accent-gold); margin-bottom: 4px; font-weight: 800; font-family: 'Inter', sans-serif; font-size: 19px; text-transform: uppercase; letter-spacing: 0.5px;}
+.wb-text p { color: var(--text-main); font-size: 13px; line-height: 1.4; margin: 0; font-weight: 500;}
+
+.feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 30px; width: 100%; }
+.feat-card { background: rgba(255,255,255,0.03); border: 1px solid var(--border); padding: 16px; border-radius: 14px; display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 14px; color: var(--text-main); box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: transform 0.3s, border-color 0.3s; word-break: break-word;}
+.feat-card:hover { transform: translateY(-3px); background: rgba(243,209,70,0.06); border-color: rgba(243,209,70,0.35); }
+.feat-card i { color: var(--accent-gold); font-size: 18px; flex-shrink: 0;}
+
+.boosted-card {
+  background: linear-gradient(135deg, rgba(20, 28, 36, 0.95), rgba(10, 20, 15, 0.95));
+  border: 1px solid rgba(243,209,70,0.3); border-radius: 18px; padding: 20px; margin-bottom: 25px;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.4); position: relative; overflow: hidden; width: 100%; box-sizing: border-box;
+}
+.boosted-card::before { content: ''; position: absolute; top:0; left:0; right:0; height: 3px; background: linear-gradient(90deg, #f3d146, #ffdf6e, #f3d146); }
+.b-hdr { font-size: 11px; font-weight: 800; color: var(--accent-gold); text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+.b-match { font-family: 'Inter', sans-serif; font-size: 21px; font-weight: 700; margin-bottom: 8px; color: #fff;}
+.b-sub { font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 0;}
+
+.mini-previews { display: flex; gap: 15px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; width: 100%; }
+.mp-card { flex: 0 0 140px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 14px; padding: 15px; text-align: center; }
+.mp-card i { font-size: 24px; color: var(--accent-green); margin-bottom: 10px; display: block; }
+.mp-card .mp-title { font-size: 13px; font-weight: 700; color: var(--text-main); }
+.mp-card .mp-sub { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+
+.auth-footer { border-top: 1px solid var(--border); padding-top: 25px; margin-top: 30px; display: flex; justify-content: space-between; align-items: center; width: 100%; }
+.pay-icons { display: flex; gap: 15px; font-size: 24px; color: var(--text-muted); align-items: center; flex-wrap: wrap; justify-content: center; }
+.pay-icons i { transition: 0.3s; cursor: pointer; }
+.pay-icons i:hover { color: var(--text-main); transform: scale(1.1); }
+.text-icon { font-family: 'Inter', sans-serif; font-weight: 800; font-size: 14px; letter-spacing: -0.5px; background: rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 6px; }
+.sec-icons { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-dim); font-weight: 700; flex-shrink:0; }
+.sec-badge { width: 24px; height: 24px; border: 1px solid var(--text-dim); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; }
+
+/* ── CUSTOM MODALS ── */
+.custom-modal-overlay { position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+.custom-modal-overlay.show { opacity: 1; pointer-events: all; }
+.custom-modal-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; padding: 35px 30px; text-align: center; transform: scale(0.9) translateY(20px); transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 25px 50px rgba(0,0,0,0.6); max-width: 360px; width: 90%; }
+.custom-modal-overlay.show .custom-modal-box { transform: scale(1) translateY(0); }
+.modal-icon { font-size: 50px; margin-bottom: 20px; }
+.modal-icon.success { color: var(--accent-green); filter: drop-shadow(0 0 15px rgba(255,223,110,0.4)); }
+.modal-icon.error { color: var(--accent-red); filter: drop-shadow(0 0 15px rgba(255,77,94,0.4)); }
+.modal-title { font-family: 'Inter', sans-serif; font-size: 26px; font-weight: 800; margin-bottom: 10px; color: #fff; }
+.modal-msg { font-size: 14px; color: var(--text-muted); font-weight: 500; margin-bottom: 25px; line-height: 1.5; word-break: break-word; }
+.modal-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #fff; padding: 13px 30px; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;}
+.modal-btn:hover { background: rgba(243,209,70,0.15); border-color: rgba(243,209,70,0.4); }
+
+/* Animations */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 0.8s linear infinite; display: inline-block; }
+@keyframes fadeInDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeInRight { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes pulse-border { 0%, 100% { border-color: rgba(255,176,32,0.2); } 50% { border-color: rgba(255,176,32,0.6); } }
+
+/* ── MOBILE OPTIMIZATION ── */
+@media(max-width: 900px) {
+  .auth-wrapper { flex-direction: column; padding: 30px 15px; gap: 40px; justify-content: flex-start; align-items: stretch;}
+  .auth-left { max-width: 100%; width: 100%; }
+  .auth-right { width: 100%; max-width: 100%; }
+  .preview-content { padding-left: 0; text-align: center; margin-top: 10px; }
+  .preview-content p { margin: 0 auto 30px; font-size: 14px; }
+  .welcome-bonus { text-align: left; }
+  .feature-grid { grid-template-columns: 1fr 1fr; }
+  .auth-footer { flex-direction: column; gap: 20px; padding-bottom: 20px; }
+  .b-match { font-size: 18px; }
+}
+
+@media(max-width: 480px) {
+  body { padding: 0; justify-content: flex-start; }
+  .auth-wrapper { padding: 20px 15px; gap: 25px; }
+
+  .logo-container { margin-bottom: 20px; justify-content: center;}
+  .logo-icon { width: 36px; height: 36px; font-size: 16px; }
+  .logo-text { font-size: 27px; }
+
+  .auth-card { padding: 25px 20px; border-radius: 20px; background: rgba(21, 29, 38, 0.96); border: 1px solid rgba(255,255,255,0.06); width: 100%; max-width: 100%;}
+  .tab { padding: 10px; font-size: 14px; }
+  .fg { margin-bottom: 15px; }
+  .inp { padding: 14px 12px; font-size: 14px; }
+  .inp-icon { width: 30px; font-size: 14px; }
+  .country-trigger { padding: 14px 10px; }
+  .c-flag { font-size: 16px; }
+  .c-code { font-size: 13px; }
+  .sub-btn { padding: 14px; font-size: 16px; }
+
+  .preview-content h1 { font-size: 34px; margin-bottom: 12px;}
+  .wb-icon { width: 38px; height: 38px; font-size: 16px; }
+  .wb-text h4 { font-size: 16px; }
+  .wb-text p { font-size: 12px; }
+  .feature-grid { grid-template-columns: 1fr; gap: 10px; margin-bottom: 25px; }
+  .feat-card { padding: 13px; font-size: 13px; justify-content: center;}
+  .boosted-card { padding: 15px; margin-bottom: 20px; text-align: left;}
+  .b-match { font-size: 17px; display: block;}
+
+  .mini-previews { gap: 10px; }
+  .mp-card { flex: 0 0 120px; padding: 12px;}
+
+  .pay-icons { font-size: 22px; gap: 12px; }
+  .text-icon { font-size: 12px; padding: 3px 6px; }
+
+  .custom-modal-box { padding: 25px 20px; width: 92%; }
+  .lbl { font-size: 11px; }
+  .hint { font-size: 11px; }
+  .terms { font-size: 11px; }
+  .wb-text p { font-size: 11px; }
+  .modal-title { font-size: 22px; }
+}
+</style>
+
+<base target="_blank">
+</head>
+<body>
+
+<div class="auth-wrapper">
+  
+  <div class="auth-left">
+    <a class="logo-container" href="index.html">
+      <div class="logo-icon"><i class="fa-solid fa-cube"></i></div>
+      <div class="logo-text">Kes<span>bets</span></div>
+    </a>
+
+    <div class="auth-card">
+      <div class="tabs">
+        <div class="tab active" id="tabL" onclick="switchTab('login')">Log In</div>
+        <div class="tab" id="tabR" onclick="switchTab('register')">Register</div>
+      </div>
+
+      <div class="form-panel active" id="pLogin">
+        
+        <div class="global-err-banner" id="lGlobalErr"></div>
+
+        <div class="fg">
+          <label class="lbl">Username, Email or Phone</label>
+          <div class="inp-w">
+            <i class="fa-solid fa-user inp-icon"></i>
+            <input class="inp" type="text" id="lIdentifier" placeholder="Enter identifier">
+          </div>
+          <div class="err" id="lIdErr">Please enter your login details</div>
+        </div>
+        
+        <div class="fg">
+          <label class="lbl">Password</label>
+          <div class="inp-w">
+            <i class="fa-solid fa-lock inp-icon"></i>
+            <input class="inp" type="password" id="lPass" placeholder="••••••••">
+            <span class="eye" onclick="togglePass('lPass',this)"><i class="fa-regular fa-eye"></i></span>
+          </div>
+          <div class="err" id="lPassErr">Please enter your password</div>
+        </div>
+        
+        <div class="forgot"><a href="#">Forgot Password?</a></div>
+        
+        <button class="sub-btn btn-gold" id="loginBtn" onclick="doLogin()">Log In</button>
+      </div>
+
+      <div class="form-panel" id="pRegister">
+
+        <div class="global-err-banner" id="rGlobalErr"></div>
+
+        <div class="fg">
+          <label class="lbl">Pick a Username</label>
+          <div class="inp-w">
+            <i class="fa-solid fa-at inp-icon"></i>
+            <input class="inp" type="text" id="rUsername" placeholder="e.g. kev254" onkeyup="checkUsername()" autocomplete="off">
+          </div>
+          <div class="hint" id="usernameHint"></div>
+        </div>
+
+        <div class="fg">
+          <label class="lbl">Mobile Number</label>
+          <div class="inp-w">
+            <div class="country-trigger" onclick="openCountryModal()">
+              <span class="c-flag" id="selectedFlag">🇰🇪</span>
+              <span class="c-code" id="selectedCode">+254</span>
+              <i class="fa-solid fa-chevron-down c-drop"></i>
+            </div>
+            <input class="inp" type="tel" id="rPhone" placeholder="712 345 678 or 112 345 678" maxlength="9" inputmode="numeric">
+          </div>
+          <div class="err" id="rPhoneErr">Enter a valid mobile number</div>
+          <div class="hint"><i class="fa-solid fa-bolt" style="color:var(--accent-gold);"></i> Your number is your login — no email needed.</div>
+        </div>
+
+        <div class="fg">
+          <label class="lbl">Create Password</label>
+          <div class="inp-w">
+            <i class="fa-solid fa-lock inp-icon"></i>
+            <input class="inp" type="password" id="rPass" placeholder="Min 6 characters" oninput="checkPasswords()">
+            <span class="eye" onclick="togglePass('rPass',this)"><i class="fa-regular fa-eye"></i></span>
+          </div>
+        </div>
+
+        <div class="strength-meter">
+          <div class="strength-bar" id="strBar1"></div>
+          <div class="strength-bar" id="strBar2"></div>
+          <div class="strength-bar" id="strBar3"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+            <div class="hint" id="passHint" style="margin:0;"></div>
+            <div class="strength-text" id="strText">Enter password</div>
+        </div>
+
+        <div class="fg">
+          <label class="lbl">Promo Code <span style="opacity:.5;text-transform:none;">(optional)</span></label>
+          <div class="inp-w">
+            <i class="fa-solid fa-ticket inp-icon"></i>
+            <input class="inp" type="text" id="rPromo" placeholder="Skip if you don't have one" style="text-transform: uppercase;">
+          </div>
+        </div>
+
+        <div class="terms">
+          <input type="checkbox" id="rTerms">
+          <label for="rTerms">I'm 18 or older and I accept the <a href="#">Terms &amp; Conditions</a>.</label>
+        </div>
+        <div class="err" id="rTermsErr">You must accept the terms to register</div>
+
+        <button class="sub-btn btn-blue" id="regBtn" style="margin-top:15px" onclick="doRegister()">Create Free Account</button>
+        <div style="text-align:center; margin-top:14px; font-size:12px; color:var(--text-dim); font-weight:600;">
+          <i class="fa-regular fa-clock" style="color:var(--accent-green);"></i> Takes 30 seconds · Instant M-Pesa-ready account
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="auth-right">
+    <div class="preview-content">
+      <h1>The Ultimate Betting<br><span>Experience.</span></h1>
+      <p>Join thousands of players winning daily. Industry-leading odds, instant crypto & mobile money payouts, and a world-class casino suite.</p>
+      
+      <div class="welcome-bonus">
+         <div class="wb-icon"><i class="fa-solid fa-gift"></i></div>
+         <div class="wb-text">
+           <h4>100% Welcome Bonus!</h4>
+           <p>Register today and we will double your first deposit. <strong style="color:var(--accent-gold);">Valid for deposits above 10,000 KES or 100 USD.</strong></p>
+         </div>
+      </div>
+
+      <div class="feature-grid">
+         <div class="feat-card"><i class="fa-solid fa-bolt"></i> Lightning Payouts</div>
+         <div class="feat-card"><i class="fa-solid fa-shield-halved"></i> Bank-Grade Security</div>
+         <div class="feat-card"><i class="fa-solid fa-chart-line"></i> Highest Odds</div>
+         <div class="feat-card"><i class="fa-solid fa-headset"></i> 24/7 VIP Support</div>
+      </div>
+
+      <div class="boosted-card">
+         <div class="b-hdr"><i class="fa-solid fa-rocket"></i> Daily Boosted Odds</div>
+         <div class="b-match">Enjoy massive price boosts on the biggest events every single day.</div>
+         <p class="b-sub">Get up to 30% more value on selected accumulators and single bets!</p>
+      </div>
+
+      <div class="mini-previews">
+         <div class="mp-card">
+            <i class="fa-solid fa-plane-departure text-blue"></i>
+            <div class="mp-title">Aviator</div>
+            <div class="mp-sub">Crash Game</div>
+         </div>
+         <div class="mp-card">
+            <i class="fa-solid fa-trophy text-gold"></i>
+            <div class="mp-title">Daily Jackpot</div>
+            <div class="mp-sub">Win Millions</div>
+         </div>
+         <div class="mp-card">
+            <i class="fa-solid fa-dice text-red"></i>
+            <div class="mp-title">Live Casino</div>
+            <div class="mp-sub">Real Dealers</div>
+         </div>
+      </div>
+
+      <div class="auth-footer">
+        <div class="pay-icons">
+           <i class="fa-brands fa-bitcoin" title="Bitcoin"></i>
+           <i class="fa-brands fa-ethereum" title="Ethereum"></i>
+           <span class="text-icon" title="USDT">₮</span>
+           <i class="fa-brands fa-cc-visa" title="Visa"></i>
+           <i class="fa-brands fa-cc-mastercard" title="Mastercard"></i>
+           <span class="text-icon" style="background:#22c55e; color:#fff; border:none;" title="M-Pesa">M-PESA</span>
+        </div>
+        <div class="sec-icons">
+           <div class="sec-badge">18+</div>
+           <span>Play Responsibly</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<div class="custom-modal-overlay" id="appModal">
+  <div class="custom-modal-box">
+    <i class="fa-solid fa-circle-exclamation modal-icon" id="modalIcon"></i>
+    <h3 class="modal-title" id="modalTitle">Error</h3>
+    <p class="modal-msg" id="modalMsg">Something went wrong.</p>
+    <button class="modal-btn" onclick="closeModal()" id="modalBtnTxt">Try Again</button>
+  </div>
+</div>
+
+<div class="c-modal-overlay" id="countryModal">
+  <div class="c-modal">
+    <div class="c-header">
+      <h3>Choose country</h3>
+      <i class="fa-solid fa-xmark c-close" onclick="closeCountryModal()"></i>
+    </div>
+    <div class="c-search">
+      <div class="c-search-w">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="cSearchInput" placeholder="Search" onkeyup="filterCountries()">
+      </div>
+    </div>
+    <div class="c-list" id="countryList">
+      </div>
+  </div>
+</div>
+
+<script>
+// Prevent access if logged in
+document.addEventListener('DOMContentLoaded', () => {
+  const existingUser = localStorage.getItem('kesbets_user');
+  if (existingUser) window.location.href = 'index.html'; 
+});
+
+const params = new URLSearchParams(location.search);
+if (params.get('mode') === 'register') switchTab('register');
+
+function switchTab(t) {
+  document.getElementById('tabL').classList.toggle('active', t === 'login');
+  document.getElementById('tabR').classList.toggle('active', t === 'register');
+  document.getElementById('pLogin').classList.toggle('active', t === 'login');
+  document.getElementById('pRegister').classList.toggle('active', t === 'register');
+  hideGlobalErr();
+}
+
+function togglePass(id, icon) {
+  const el = document.getElementById(id);
+  const isPass = el.type === 'password';
+  el.type = isPass ? 'text' : 'password';
+  icon.innerHTML = isPass ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+}
+
+function err(id, show) { 
+  document.getElementById(id).classList.toggle('on', show); 
+}
+
+// ── MODAL SYSTEM ── //
+function showModal(type, title, msg, btnTxt = 'Try Again', redirect = null) {
+  const modal = document.getElementById('appModal');
+  const icon = document.getElementById('modalIcon');
+  
+  if (type === 'success') {
+      icon.className = 'fa-solid fa-shield-check modal-icon success';
+  } else {
+      icon.className = 'fa-solid fa-circle-exclamation modal-icon error';
+  }
+
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalMsg').textContent = msg;
+  
+  const btn = document.getElementById('modalBtnTxt');
+  btn.textContent = btnTxt;
+  
+  if (redirect) {
+      btn.innerHTML = `${btnTxt} <i class='fa-solid fa-circle-notch fa-spin'></i>`;
+      btn.onclick = () => window.location.href = redirect;
+      setTimeout(() => {
+          window.location.href = redirect;
+      }, 2500);
+  } else {
+      btn.onclick = closeModal;
+  }
+
+  modal.classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('appModal').classList.remove('show');
+}
+
+function showGlobalErr(panel, msg) {
+  const el = document.getElementById(panel === 'login' ? 'lGlobalErr' : 'rGlobalErr');
+  el.innerHTML = '<div><i class="fa-solid fa-triangle-exclamation"></i></div><div>' + msg + '</div>';
+  el.style.display = 'flex';
+}
+
+function hideGlobalErr() {
+  document.getElementById('lGlobalErr').style.display = 'none';
+  document.getElementById('rGlobalErr').style.display = 'none';
+}
+
+// ── REAL-TIME VALIDATION LOGIC ── //
+let unTimeout;
+function checkUsername() {
+  clearTimeout(unTimeout);
+  const un = document.getElementById('rUsername').value.trim();
+  const hint = document.getElementById('usernameHint');
+  
+  if (un.length < 3) { hint.innerHTML = ''; return; }
+  
+  hint.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Checking availability...';
+  hint.style.color = 'var(--text-muted)';
+  
+  unTimeout = setTimeout(() => {
+    // Simulated DB Check for UI responsiveness
+    const takenNames = ['admin', 'sporty', 'player', 'root', 'test'];
+    if (takenNames.includes(un.toLowerCase())) {
+      hint.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Username taken, try another.';
+      hint.style.color = 'var(--accent-red)';
+    } else {
+      hint.innerHTML = '<i class="fa-solid fa-circle-check"></i> Available!';
+      hint.style.color = 'var(--accent-green)';
+    }
+  }, 800);
+}
+
+function checkPasswords() {
+  const p1 = document.getElementById('rPass').value;
+  const hint = document.getElementById('passHint');
+  const b1 = document.getElementById('strBar1');
+  const b2 = document.getElementById('strBar2');
+  const b3 = document.getElementById('strBar3');
+  const txt = document.getElementById('strText');
+  let strength = 0;
+  if (p1.length >= 6) strength++;
+  if (/[A-Z]/.test(p1) && /[0-9]/.test(p1)) strength++;
+  if (/[^A-Za-z0-9]/.test(p1) && p1.length >= 8) strength++;
+  b1.style.background = b2.style.background = b3.style.background = 'rgba(255,255,255,0.1)';
+  if (!p1) { txt.innerText = 'Enter password'; txt.style.color = 'var(--text-dim)'; hint.innerHTML = ''; return; }
+  if (p1.length < 6) {
+    txt.innerText = 'Too short'; txt.style.color = 'var(--accent-red)'; b1.style.background = 'var(--accent-red)';
+    hint.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Use at least 6 characters.'; hint.style.color = 'var(--accent-red)';
+  } else if (strength === 1) {
+    txt.innerText = 'Weak'; txt.style.color = 'var(--accent-red)'; b1.style.background = 'var(--accent-red)';
+    hint.innerHTML = '<i class="fa-solid fa-circle-check"></i> Good to go — add numbers & caps to strengthen.'; hint.style.color = 'var(--text-muted)';
+  } else if (strength === 2) {
+    txt.innerText = 'Good'; txt.style.color = 'var(--accent-gold)'; b1.style.background = b2.style.background = 'var(--accent-gold)';
+    hint.innerHTML = '<i class="fa-solid fa-circle-check"></i> Nice password.'; hint.style.color = 'var(--accent-green)';
+  } else {
+    txt.innerText = 'Strong'; txt.style.color = 'var(--accent-green)';
+    b1.style.background = b2.style.background = b3.style.background = 'var(--accent-green)';
+    hint.innerHTML = '<i class="fa-solid fa-circle-check"></i> Excellent password.'; hint.style.color = 'var(--accent-green)';
+  }
+}
+
+// ── COUNTRY MODAL LOGIC ── //
+const countries = [
+  { name: "Kenya", code: "+254", flag: "🇰🇪" },
+  { name: "Uganda", code: "+256", flag: "🇺🇬" },
+  { name: "Tanzania", code: "+255", flag: "🇹🇿" },
+  { name: "Ghana", code: "+233", flag: "🇬🇭" },
+  { name: "Zambia", code: "+260", flag: "🇿🇲" },
+  { name: "Zimbabwe", code: "+263", flag: "🇿🇼" },
+  { name: "South Africa", code: "+27", flag: "🇿🇦" },
+  { name: "Nigeria", code: "+234", flag: "🇳🇬" },
+  { name: "United Kingdom", code: "+44", flag: "🇬🇧" },
+  { name: "Germany", code: "+49", flag: "🇩🇪" },
+  { name: "United States", code: "+1", flag: "🇺🇸" },
+  { name: "Russia", code: "+7", flag: "🇷🇺" },
+  { name: "Ukraine", code: "+380", flag: "🇺🇦" },
+  { name: "Kazakhstan", code: "+7", flag: "🇰🇿" },
+  { name: "Algeria", code: "+213", flag: "🇩🇿" },
+  { name: "Brazil", code: "+54", flag: "🇧🇷" },
+  { name: "Canada", code: "+1", flag: "🇨🇦" },
+  { name: "Egypt", code: "+20", flag: "🇪🇬" },
+  { name: "France", code: "+33", flag: "🇫🇷" },
+  { name: "India", code: "+91", flag: "🇮🇳" },
+  { name: "Italy", code: "+39", flag: "🇮🇹" },
+  { name: "Morocco", code: "+212", flag: "🇲🇦" },
+  { name: "Senegal", code: "+212", flag: "🇸🇳" },
+  { name: "Spain", code: "+34", flag: "🇪🇸" },
+  { name: "Sweden", code: "+46", flag: "🇸🇪" }
+];
+
+let activePrefix = "+254"; // Default
+
+function renderCountries() {
+  const list = document.getElementById('countryList');
+  list.innerHTML = '';
+  countries.forEach(c => {
+    list.innerHTML += `
+      <div class="c-item" onclick="selectCountry('${c.code}', '${c.flag}')">
+        <span class="c-item-flag">${c.flag}</span>
+        <span class="c-item-code">${c.code}</span>
+        <span class="c-item-name">${c.name}</span>
+      </div>
+    `;
+  });
+}
+
+function openCountryModal() {
+  renderCountries();
+  document.getElementById('cSearchInput').value = '';
+  document.getElementById('countryModal').classList.add('active');
+}
+
+function closeCountryModal() {
+  document.getElementById('countryModal').classList.remove('active');
+}
+
+function selectCountry(code, flag) {
+  activePrefix = code;
+  document.getElementById('selectedCode').innerText = code;
+  document.getElementById('selectedFlag').innerText = flag;
+  closeCountryModal();
+}
+
+function filterCountries() {
+  const term = document.getElementById('cSearchInput').value.toLowerCase();
+  const items = document.querySelectorAll('.c-item');
+  items.forEach(item => {
+    const text = item.innerText.toLowerCase();
+    item.style.display = text.includes(term) ? 'flex' : 'none';
+  });
+}
+
+// ── AUTH LOGIC ── //
+const API_URL = 'https://api.kesbets.com/api';
+
+async function doLogin() {
+  hideGlobalErr();
+  const identifier = document.getElementById('lIdentifier').value.trim();
+  const pass = document.getElementById('lPass').value;
+  
+  err('lIdErr', !identifier);
+  err('lPassErr', !pass);
+  if (!identifier || !pass) return;
+  
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"><i class="fa-solid fa-circle-notch"></i></span> Authenticating...';
+  
+  try {
+    const ctrl = new AbortController();
+    const to = setTimeout(() => ctrl.abort(), 12000);
+    const response = await fetch(`${API_URL}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier: identifier, password: pass }),
+      signal: ctrl.signal
+    }).finally(() => clearTimeout(to));
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      btn.disabled = false;
+      btn.innerHTML = 'Log In';
+      showModal('error', 'Login Failed', data.error || 'Please check your details and try again.');
+      return;
+    }
+
+    localStorage.setItem('kesbets_user', JSON.stringify(data.user));
+    const pendingCode = localStorage.getItem('kesbets_pending_code');
+    if (pendingCode) {
+      localStorage.removeItem('kesbets_pending_code');
+      window.location.href = 'index.html?code=' + pendingCode;
+      return;
+    }
+    showModal('success', `Welcome Back, ${data.user.username}!`, 'Preparing your secure dashboard. Redirecting automatically...', 'Enter Platform', 'index.html');
+
+  } catch (error) {
+    btn.disabled = false;
+    btn.innerHTML = 'Log In';
+    showModal('error', 'Server Unreachable', 'Our servers are briefly restarting (usually under a minute). Please wait a moment and tap Try Again.');
+  }
+}
+
+async function doRegister() {
+  hideGlobalErr();
+  const username = document.getElementById('rUsername').value.trim();
+  const phone = document.getElementById('rPhone').value.trim();
+  const pass = document.getElementById('rPass').value;
+  const terms = document.getElementById('rTerms').checked;
+  const isPhoneValid = phone.replace(/\D/g, '').length >= 7;
+  err('rPhoneErr', !isPhoneValid);
+  err('rTermsErr', !terms);
+  if (username.length < 3) { showModal('error', 'One more thing', 'Please pick a username of at least 3 characters.'); return; }
+  if (!isPhoneValid) { showModal('error', 'Check your number', 'Please enter a valid mobile number, e.g. 712 345 678.'); return; }
+  if (pass.length < 6) { showModal('error', 'Weak password', 'Your password must be at least 6 characters long.'); return; }
+  if (!terms) return;
+  const btn = document.getElementById('regBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"><i class="fa-solid fa-circle-notch"></i></span> Creating Account...';
+  try {
+    const ctrl = new AbortController();
+    const to = setTimeout(() => ctrl.abort(), 12000);
+    const response = await fetch(`${API_URL}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: username, phone: activePrefix + phone.replace(/\s/g, ''), password: pass }),
+      signal: ctrl.signal
+    }).finally(() => clearTimeout(to));
+    const data = await response.json();
+    if (!response.ok) {
+      btn.disabled = false; btn.innerHTML = 'Create Free Account';
+      showModal('error', 'Registration Failed', data.error || 'That username or phone number is already taken. Try another one.');
+      return;
+    }
+    localStorage.setItem('kesbets_user', JSON.stringify(data.user));
+    localStorage.setItem('kesbets_show_tour', 'true');
+    localStorage.setItem('kesbets_show_welcome_banner', 'true');
+    showModal('success', `You're in, ${data.user.username}! 🎉`, 'Your account is ready. Deposit with M-Pesa in one tap and start winning.', "Let's Go!", 'index.html');
+  } catch (error) {
+    btn.disabled = false; btn.innerHTML = 'Create Free Account';
+    showModal('error', 'Server Unreachable', 'Our servers are briefly restarting (usually under a minute). Please wait a moment and tap Try Again.');
+  }
+}
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"40995c436d3341219473ba9f123e9677","r":1}' crossorigin="anonymous"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"40995c436d3341219473ba9f123e9677","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
