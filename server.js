@@ -7,7 +7,7 @@ const bcrypt = require('bcrypt');
 const axios = require('axios');
 const jwt = require('jsonwebtoken');
 const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const mongoSanitize = require('express-mongo-sanitize');
 
 const app = express();
@@ -40,16 +40,26 @@ const allowedOrigins = new Set([
     'http://localhost:3000'
 ]);
 
+// Any kesbets.com subdomain (api., admin., www., ...) is allowed automatically.
+const isAllowedOrigin = (origin) => {
+    if (allowedOrigins.has(origin)) return true;
+    try {
+        const host = new URL(origin).hostname.toLowerCase();
+        return host === 'kesbets.com' || host.endsWith('.kesbets.com');
+    } catch { return false; }
+};
+
 app.use((req, res, next) => {
     const rawOrigin = req.headers.origin;
     const origin = typeof rawOrigin === 'string' ? rawOrigin.trim() : '';
 
-    if (origin && allowedOrigins.has(origin)) {
+    if (origin && isAllowedOrigin(origin)) {
         res.setHeader('Access-Control-Allow-Origin', origin);
         res.setHeader('Vary', 'Origin');
         res.setHeader('Access-Control-Allow-Credentials', 'true');
         res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
         res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+        res.setHeader('Access-Control-Max-Age', '86400');
     } else if (origin) {
         console.log('CORS miss:', JSON.stringify(origin));
     }
