@@ -1,6 +1,5 @@
 // ============================================================================
-//  KESBETS API — PM2 process definition
-//  Deploy to: /opt/kesbets/backend/ecosystem.config.js
+//  KESBETS API — PM2 process definition (portable, works from any directory)
 //  Start with: pm2 start ecosystem.config.js --env production
 //
 //  NOTE: keep instances: 1. server.js runs an in-process 60s settlement loop
@@ -11,7 +10,7 @@ module.exports = {
     {
       name: 'kesbets-api',
       script: 'server.js',
-      cwd: '/opt/kesbets/backend',
+      cwd: __dirname,
       instances: 1,
       exec_mode: 'fork',
       autorestart: true,
@@ -22,8 +21,6 @@ module.exports = {
       env: {
         NODE_ENV: 'production'
       },
-      out_file: '/var/log/kesbets/api-out.log',
-      error_file: '/var/log/kesbets/api-err.log',
       merge_logs: true,
       time: true
     }

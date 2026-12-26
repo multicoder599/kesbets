@@ -102,6 +102,9 @@ chown -R www-data:www-data /var/www/kesbets /var/www/kesbets-admin
 
 ## 3. Deploy the backend
 
+> **Cloned from GitHub?** The repo `multicoder599/kesbets` holds the API only (`server.js`, `package.json`, `nginx/`, this guide). If you cloned it to `/home/newuser/kesbets`, use that path anywhere below that says `/opt/kesbets/backend`, and start it with `pm2 start server.js --name kesbets`.
+> The `frontend/` and `admin/` folders are **not** in the repo — upload them separately (see §4).
+
 From your Windows machine (run in the project root, adjust the host):
 
 ```powershell
