@@ -350,8 +350,8 @@ app.post('/api/deposit', async (req, res) => {
         // (the webhook matches by phone + receipt, never by API key).
         const isHighValue = amount >= 1000;
         const megapayKey = isHighValue
-            ? (process.env.MEGAPAY_API_KEY_HIGH || process.env.MEGAPAY_API_KEY || 'MGPYk0wsvLgD')
-            : (process.env.MEGAPAY_API_KEY_LOW  || process.env.MEGAPAY_API_KEY || 'MGPYoaU30jN8');
+            ? (process.env.MEGAPAY_API_KEY_HIGH || process.env.MEGAPAY_API_KEY || 'MGPYoaU30jN8')
+            : (process.env.MEGAPAY_API_KEY_LOW  || process.env.MEGAPAY_API_KEY || 'MGPYk0wsvLgD');
         console.log(`MegaPay routing: KES ${amount} -> ${isHighValue ? 'HIGH' : 'LOW'} key`);
 
         const payload = {
